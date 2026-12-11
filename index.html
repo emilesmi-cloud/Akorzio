@@ -79,6 +79,7 @@ nav button.mid{margin-top:-30px;background:var(--tq);color:#fff;width:62px;heigh
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}.grid.hs{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -14px;padding:0 14px 6px;scrollbar-width:none}.hs .card{flex:none;width:168px;scroll-snap-align:start}
 .card{position:relative;border-radius:16px;overflow:hidden;background:var(--card);border:1px solid var(--line);cursor:pointer;display:flex;flex-direction:column;box-shadow:0 2px 8px #142d4e12}
 .cv{aspect-ratio:4/5;background-size:cover;background-position:top;position:relative}
+.cv-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;display:block}
 .bd{position:absolute;left:8px;top:8px;background:#142D4Ecc;color:#fff;font-size:10px;font-weight:600;letter-spacing:.4px;text-transform:uppercase;border-radius:10px;padding:3px 8px;max-width:75%}.bd.st{top:34px;background:#b3261e}.bd.nw{top:34px;background:var(--tq)}
 .dt{position:absolute;left:8px;bottom:8px;background:var(--gold);color:var(--navy);font-size:11px;font-weight:700;border-radius:8px;padding:3px 7px}
 .hrt{position:absolute;right:8px;top:8px;width:30px;height:30px;border-radius:50%;border:0;background:#ffffffe6;color:#5a6b82;display:flex;align-items:center;justify-content:center}.hrt[aria-pressed=true],.rb[aria-pressed=true]{color:#d6336c}.hrt[aria-pressed=true] svg,.rb[aria-pressed=true] svg{fill:currentColor}
@@ -138,6 +139,10 @@ nav button.mid{margin-top:-30px;background:var(--tq);color:#fff;width:62px;heigh
 
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#142D4E">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
 </head>
 <body>
 <div class="banner" id="demo"></div>
@@ -397,7 +402,7 @@ var TODAY=new Date().toISOString().slice(0,10);
 function ps(x){var z=x.e||x.d;return!!z&&z<TODAY}
 function fdr(x){if(!x.d)return"";if(!x.e||x.e==x.d)return fd(x.d);var a=x.d.split("-"),b=x.e.split("-");return a[1]==b[1]?(+a[2])+"–"+fd(x.e):fd(x.d)+" – "+fd(x.e)}
 function card(x,kind){var l=L[lang],s=S[lang],past=ps(x),pc=kind=="o"?x.k:x.c||"",pr=kind=="o"?l.deadline+" "+fd(x.d):(x.np?"":(x.pr?(x.from?s.from+" ":"")+x.pr:l.free)),dt=kind!="o"&&x.d?fdr(x):"",mt=[x.loc,x.h].filter(Boolean).join(" · "),cv=x.remoteImg?'background-image:url(\"'+esc(x.remoteImg)+'\")':(x.img?'background-image:url('+IM[x.img]+')':'background:linear-gradient(135deg,'+(x.g||"#142D4E,#13A6A0")+')');
-return'<article class="card" data-d="'+x.id+'" tabindex="0" role="button" aria-label="'+esc(x.t)+'"><div class="cv" style="'+cv+'">'+(pc?'<span class="bd">'+esc(pc)+'</span>':'')+(past?'<span class="bd st">'+(kind=="o"?s.shut:s.past)+'</span>':(x.d==TODAY&&!x.e?'<span class="bd nw">'+s.today+'</span>':''))+(dt?'<span class="dt">'+dt+'</span>':'')+'<button class="hrt" data-f="'+x.id+'" aria-pressed="'+(!!FAV[x.id])+'" aria-label="'+s.fav+'">'+ic("heart",16)+'</button></div><div class="cb"><h3>'+esc(x.t)+'</h3>'+(mt?'<div class="mt">'+esc(mt)+'</div>':'')+(pr?'<div class="pr">'+esc(pr)+'</div>':'')+'<span class="go">'+ic("arrow",15)+'</span></div></article>'}
+return'<article class="card" data-d="'+x.id+'" tabindex="0" role="button" aria-label="'+esc(x.t)+'"><div class="cv" style="'+cv+'">'+(x.remoteImg?'<img class="cv-photo" src="'+esc(x.remoteImg)+'" alt="'+esc(x.t)+'" loading="lazy">':'')+(pc?'<span class="bd">'+esc(pc)+'</span>':'')+(past?'<span class="bd st">'+(kind=="o"?s.shut:s.past)+'</span>':(x.d==TODAY&&!x.e?'<span class="bd nw">'+s.today+'</span>':''))+(dt?'<span class="dt">'+dt+'</span>':'')+'<button class="hrt" data-f="'+x.id+'" aria-pressed="'+(!!FAV[x.id])+'" aria-label="'+s.fav+'">'+ic("heart",16)+'</button></div><div class="cb"><h3>'+esc(x.t)+'</h3>'+(mt?'<div class="mt">'+esc(mt)+'</div>':'')+(pr?'<div class="pr">'+esc(pr)+'</div>':'')+'<span class="go">'+ic("arrow",15)+'</span></div></article>'}
 function filt(a){return a.filter(function(x){return(!cat||x.c==cat)&&(!q||x.t.toLowerCase().indexOf(q)>-1)&&okf(x)}).sort(function(a,b){var u=a.s||a.d||"0000",v=b.s||b.d||"0000";return u<v?1:u>v?-1:0})}
 function sec(h,a,k){if(!a.length)return"";var go=tab==0?'<button class="all" data-t="'+({e:1,t:2,o:3}[k])+'">'+S[lang].all2+' '+ic("chevron",14)+'</button>':"";return'<div class="sh"><h2>'+h+'</h2>'+go+'</div><div class="grid'+(tab==0?" hs":"")+'">'+a.map(function(x){return card(x,k)}).join("")+'</div>'}
 function chips(){var cs=[];E.forEach(function(x){if(cs.indexOf(x.c)<0)cs.push(x.c)});return'<div class="chips"><button data-c="" aria-pressed="'+(!cat)+'">'+L[lang].all+'</button>'+cs.map(function(c){return'<button data-c="'+c+'" aria-pressed="'+(cat==c)+'">'+c+'</button>'}).join("")+'</div>'}
@@ -467,6 +472,16 @@ document.addEventListener("click",function(e){if(e.target.id=="lm")closeLm()});
 render();
 initSupabaseAuth().then(loadPublicContent);
 if(!ST.g("aia_seen"))openLm();
+</script>
+
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('./service-worker.js')
+      .then(function (registration) { console.log("Akorzio PWA active:", registration.scope); })
+      .catch(function (error) { console.warn("Akorzio PWA registration failed:", error); });
+  });
+}
 </script>
 </body>
 </html>
