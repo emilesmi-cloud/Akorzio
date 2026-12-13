@@ -22,6 +22,19 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
+    },
+    {
+      "src": "./icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
-  ]
+  ],
+  "categories": [
+    "events",
+    "lifestyle",
+    "education"
+  ],
+  "dir": "ltr",
+  "prefer_related_applications": false
 }
