@@ -1,5 +1,5 @@
-const CACHE_NAME = "akorzio-pwa-v7";
-const CORE_ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png"];
+const CACHE_NAME = "akorzio-pwa-v11";
+const CORE_ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./intro-poster.jpg"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -16,12 +16,14 @@ self.addEventListener("activate", (event) => {
 });
 
 // Network-first for pages (users always get the latest version, offline falls back to cache);
-// cache-first for static assets (icons, manifest).
+// cache-first for static assets. Video / Range requests are left to the browser.
 self.addEventListener("fetch", (event) => {
   const request = event.request;
   if (request.method !== "GET") return;
+  if (request.headers.has("range")) return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
+  if (url.pathname.endsWith(".mp4")) return;
 
   const isPage = request.mode === "navigate" || url.pathname.endsWith("/index.html");
   if (isPage) {
