@@ -141,6 +141,7 @@ nav button.mid{margin-top:-30px;background:var(--tq);color:#fff;width:62px;heigh
 #adminView .adm-msg{font-size:13px;color:var(--muted);min-height:18px}
 @media(max-width:600px){#adminView{padding:12px}#adminView .adm-form{grid-template-columns:1fr}#adminView .adm-field.full{grid-column:auto}#adminView .adm-item{align-items:flex-start;flex-direction:column}#adminView .adm-item-actions{width:100%}#adminView .adm-item-actions button{flex:1}}
 
+#lm .oa{display:flex;align-items:center;justify-content:center;gap:10px}#lm .oa-g{background:#fff;color:#1f1f1f;border-color:#dadce0}#lm .oa-f{background:#1877F2;color:#fff;border-color:#1877F2}#lm details summary{margin:6px 0}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
 <meta name="theme-color" content="#142D4E">
@@ -214,19 +215,38 @@ function fbar(){var s=S[lang],a=s.fdt.split("|"),b=s.fpr.split("|"),src=tab==1?E
 return'<div class="fb"><select data-fl="dt" aria-label="Date">'+opt("",a[0],fdt)+opt("week",a[1],fdt)+opt("month",a[2],fdt)+opt("past",a[3],fdt)+'</select><select data-fl="pr" aria-label="Prix">'+opt("",b[0],fpr)+opt("free",b[1],fpr)+opt("paid",b[2],fpr)+'</select><select data-fl="lo" aria-label="Lieu">'+opt("",s.flo,flo)+pl.map(function(p){return opt(p,p,flo)}).join("")+'</select></div>'}
 function favs(){var s=S[lang],r=ALL.filter(function(a){return FAV[a.x.id]});if(!r.length)return'<p>'+s.nofav+'</p>';return'<div class="grid">'+r.map(function(a){return card(a.x,a.k)}).join("")+'</div>'}
 function lmHtml(){var s=S[lang];
-if(USER)return'<div class="box"><h3>'+s.lt+'</h3><p>'+esc(USER.email||"")+'</p><p class="auth-status">'+(IS_ADMIN?(lang=="mg"?"Administrateur voamarina":lang=="en"?"Administrator verified":"Administrateur vérifié"):(lang=="mg"?"Compte connecté":"Compte connecté"))+'</p>'+(IS_ADMIN?'<button data-admin="open">Administration</button>':'')+'<button data-lg="out">'+s.lgout+'</button><button class="ghost" data-lg="close">OK</button></div>';
-var emailLabel=lang=="mg"?"Adiresy email":lang=="en"?"Email address":"Adresse e-mail";
-var passLabel=lang=="mg"?"Tenimiafina":lang=="en"?"Password":"Mot de passe";
-var signLabel=lang=="mg"?"Hiditra":lang=="en"?"Sign in":"Se connecter";
-var guestLabel=lang=="mg"?"Hanohy tsy hiditra":lang=="en"?"Continue without an account":"Continuer sans compte";
-var hint=lang=="mg"?"Ampiasao ilay compte administrateur efa noforoninao tao amin'ny Supabase.":lang=="en"?"Use the administrator account you already created in Supabase.":"Utilisez le compte administrateur déjà créé dans Supabase.";
-return'<div class="box"><h3>'+s.lt+'</h3><p>'+hint+'</p><form id="authForm"><label class="auth-label" for="authEmail">'+emailLabel+'</label><input class="auth-input" id="authEmail" name="email" type="email" autocomplete="username" required><label class="auth-label" for="authPassword">'+passLabel+'</label><input class="auth-input" id="authPassword" name="password" type="password" autocomplete="current-password" required><button class="auth-submit" id="authSubmit" type="submit">'+signLabel+'</button><p class="auth-error" id="authError" role="alert"></p></form><button class="ghost" data-lg="close">'+guestLabel+'</button></div>'}
+var T3=function(fr,mg,en){return lang=="mg"?mg:lang=="en"?en:fr};
+if(USER){
+ var av=USER.avatar?'<img src="'+esc(USER.avatar)+'" alt="" referrerpolicy="no-referrer" style="width:64px;height:64px;border-radius:50%;object-fit:cover;display:block;margin:0 auto 8px">':'';
+ return'<div class="box" style="text-align:center">'+av+'<h3>'+esc(USER.name||s.lt)+'</h3>'+(USER.email?'<p class="meta">'+esc(USER.email)+'</p>':'')+'<p class="auth-status">'+(IS_ADMIN?T3("Administrateur vérifié","Administrateur voamarina","Administrator verified"):T3("Compte connecté via "+USER.via,"Tafiditra tamin'ny "+USER.via,"Signed in via "+USER.via))+'</p>'+(IS_ADMIN?'<button data-admin="open">Administration</button>':'')+'<button data-lg="out">'+s.lgout+'</button><button class="ghost" data-lg="close">OK</button></div>'}
+var emailLabel=T3("Adresse e-mail","Adiresy email","Email address");
+var passLabel=T3("Mot de passe","Tenimiafina","Password");
+var signLabel=T3("Se connecter","Hiditra","Sign in");
+var guestLabel=T3("Continuer sans compte","Hanohy tsy hiditra","Continue without an account");
+var intro=T3("Créez votre compte Akor'zio ou connectez-vous en un clic.","Mamorona kaonty Akor'zio na midira amin'ny tsindry iray.","Create your Akor'zio account or sign in with one tap.");
+var admLabel=T3("Accès administrateur","Fidirana mpitantana","Administrator access");
+return'<div class="box"><h3>'+s.lt+'</h3><p>'+intro+'</p>'
++'<button class="oa oa-g" data-oauth="google">'+T3("Continuer avec Google","Hanohy amin\'ny Google","Continue with Google")+'</button>'
++'<button class="oa oa-f" data-oauth="facebook">'+T3("Continuer avec Facebook","Hanohy amin\'ny Facebook","Continue with Facebook")+'</button>'
++'<p class="auth-error" id="oaError" role="alert"></p>'
++'<details style="margin-top:6px"><summary style="cursor:pointer;font-size:13px;color:var(--muted)">'+admLabel+'</summary>'
++'<form id="authForm"><label class="auth-label" for="authEmail">'+emailLabel+'</label><input class="auth-input" id="authEmail" name="email" type="email" autocomplete="username" required><label class="auth-label" for="authPassword">'+passLabel+'</label><input class="auth-input" id="authPassword" name="password" type="password" autocomplete="current-password" required><button class="auth-submit" id="authSubmit" type="submit">'+signLabel+'</button><p class="auth-error" id="authError" role="alert"></p></form></details>'
++'<button class="ghost" data-lg="close">'+guestLabel+'</button></div>'}
+async function oauthLogin(provider){
+ var err=document.getElementById("oaError");if(err)err.textContent="";
+ try{
+  if(!supabaseClient)throw new Error(lang=="mg"?"Tsy afaka mifandray amin'ny Supabase. Jereo ny aterineto.":lang=="en"?"Supabase is unavailable. Check your connection.":"Supabase indisponible. Vérifiez votre connexion Internet.");
+  var r=await supabaseClient.auth.signInWithOAuth({provider:provider,options:{redirectTo:location.origin+location.pathname}});
+  if(r.error)throw r.error;
+ }catch(e){if(err)err.textContent=e.message||String(e)}
+}
 function uiLg(){var s=S[lang],m=document.getElementById("lm");document.getElementById("lgb").textContent=USER?"✓":s.lg;if(!m.classList.contains("hidden"))m.innerHTML=lmHtml()}
 function openLm(){var m=document.getElementById("lm");m.innerHTML=lmHtml();m.classList.remove("hidden")}
 function closeLm(){ST.s("aia_seen","1");document.getElementById("lm").classList.add("hidden")}
 async function applyAuthSession(session){
   if(!session||!session.user){USER=null;IS_ADMIN=false;uiLg();return}
-  USER={via:"Email",email:session.user.email||""};
+  var su=session.user,md=su.user_metadata||{},pv=(su.app_metadata&&su.app_metadata.provider)||"email";
+  USER={via:pv=="google"?"Google":pv=="facebook"?"Facebook":"Email",email:su.email||"",name:md.full_name||md.name||"",avatar:safePublicImage(md.avatar_url||md.picture||"")};
   IS_ADMIN=false;
   if(supabaseClient){
     var result=await supabaseClient.rpc("is_admin");
@@ -242,6 +262,7 @@ async function initSupabaseAuth(){
     var result=await supabaseClient.auth.getSession();
     if(result.error)throw result.error;
     await applyAuthSession(result.data.session);
+    supabaseClient.auth.onAuthStateChange(function(ev,sess){if(ev=="SIGNED_IN"||ev=="SIGNED_OUT"||ev=="USER_UPDATED")setTimeout(function(){applyAuthSession(sess)},0)});
   }catch(err){console.error(err);var e=document.getElementById("authError");if(e)e.textContent=err.message||"Erreur de connexion à Supabase.";}
 }
 async function submitAuthForm(ev){
@@ -383,6 +404,7 @@ async function loadPublicContent(){
 }
 
 document.addEventListener("submit",function(e){if(e.target&&e.target.id=="authForm")submitAuthForm(e)});
+document.addEventListener("click",function(e){var b=e.target.closest("button[data-oauth]");if(b)oauthLogin(b.dataset.oauth)});
 function form(){var s=S[lang],l=L[lang];return'<div class="fc"><h2 style="margin-top:0">'+s.fh+'</h2><label>'+s.fn+'<input id="f-n"></label><label>'+s.fw+'<input id="f-w" type="tel" inputmode="tel"></label><label>'+s.fs+'<select id="f-s">'+l.orgP.map(function(p,i){return'<option value="'+i+'">'+p+'</option>'}).join("")+'</select></label><label>'+s.fmg+'<textarea id="f-m" rows="3"></textarea></label><button class="sub" data-sf="1">'+s.fsend+'</button><p class="note" id="f-e"></p><p class="note">'+s.fnote+'</p></div>'}
 function sendForm(){var s=S[lang],l=L[lang],n=document.getElementById("f-n").value.trim();if(!n){document.getElementById("f-e").textContent=s.freq;return}
 window.open(wa(s.fm(n,document.getElementById("f-w").value.trim(),l.orgP[+document.getElementById("f-s").value],document.getElementById("f-m").value.trim())),"_blank")}
