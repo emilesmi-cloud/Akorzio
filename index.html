@@ -548,7 +548,7 @@ function render(){var l=L[lang],h="",e=filt(E),t=filt(T),o=filt(O);
 document.documentElement.lang=lang;
 
 document.getElementById("q").placeholder=l.ph;
-document.getElementById("foot").textContent=l.foot;
+(function(){var f=document.getElementById("foot"),pl=lang=="mg"?["Politikan'ny tsiambaratelo","Fepetra fampiasana"]:lang=="en"?["Privacy Policy","Terms of Use"]:["Politique de confidentialité","Conditions d'utilisation"];f.innerHTML=esc(l.foot)+'<br><a href="confidentialite.html">'+pl[0]+'</a> · <a href="conditions.html">'+pl[1]+"</a>"})();
 document.getElementById("nav").innerHTML=[[0,"home"],[2,"book"],[1,"cal"],[3,"brief"],[8,"more"]].map(function(p,i){var on=p[0]==8?tab>=4:tab==p[0];return'<button role="tab" data-t="'+p[0]+'" aria-selected="'+on+'" class="'+(i==2?"mid":"")+'">'+ic(p[1],i==2?24:22)+'<span>'+(p[0]==8?S[lang].more:l.nav[p[0]])+'</span></button>'}).join("");
 var np=function(x){return!ps(x)};if(tab==0){h=hero()+cats()+sec(l.feat,e.filter(function(x){return x.f&&np(x)}),"e")+sec(l.up,e.filter(function(x){return!x.f&&np(x)}),"e")+sec(l.tr,t.filter(np),"t")+sec(l.op,o.filter(np),"o")+gal(1)+org()}
 else if(tab==1)h=fbar()+chips()+sec(l.nav[1],e,"e");
